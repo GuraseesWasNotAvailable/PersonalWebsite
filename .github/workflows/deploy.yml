@@ -1,4 +1,6 @@
-# Build the Vite site and deploy it to GitHub Pages (serves gurasees.com).
+# Deploys public/ to GitHub Pages, which serves gurasees.com. The site is plain files, so nothing is built here.
+# The checks need Edge and the private copy list, so they run on the laptop: npm run verify before a push to main,
+# npm run live after the deploy.
 name: Deploy site to Pages
 
 on:
@@ -16,35 +18,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-      - name: Install
-        run: npm ci
-      - name: Build
-        run: npm run build
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          # Vite outputs to dist/ (includes CNAME + gantry.html from public/)
-          path: './dist'
-
   deploy:
-    needs: build
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload public/ as it is
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './public'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

@@ -1,0 +1,5 @@
+# The site is served as stored in git, with LF line endings. Keeping them on disk too means npm run check weighs
+# exactly what a visit downloads.
+public/**/*.html text eol=lf
+public/**/*.css text eol=lf
+public/**/*.js text eol=lf

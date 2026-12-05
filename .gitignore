@@ -1,17 +1,16 @@
-node_modules
-dist
-dist-ssr
-*.local
-.vite
-*.tsbuildinfo
+node_modules/
+.DS_Store
+Thumbs.db
+.env
+.env.*
 
 # Editor
 .vscode/*
 !.vscode/extensions.json
 .idea
-.DS_Store
 
-# bundled test harness output
-tools/*.mjs.map
-tools/ground_test.mjs
-tools/*_test.mjs
+# Screenshots and films from the checks
+test-artifacts/
+
+# Earlier versions kept on this laptop only (the 3D Dyson engine page is in archive/v1-dyson-engine/, and in git history up to b1c2025)
+archive/

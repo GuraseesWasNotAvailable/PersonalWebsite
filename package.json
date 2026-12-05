@@ -1,28 +1,31 @@
 {
   "name": "gurasees-com",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
+  "description": "The website for gurasees.com. Static files in public/, no build step. One script draws Earth, the sun and the real sky.",
   "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
+  "engines": {
+    "node": ">=22"
   },
-  "dependencies": {
-    "@types/three": "^0.186.0",
-    "lucide-react": "^0.460.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "three": "^0.186.1"
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "check": "node scripts/check-copy.mjs && node scripts/check-budget.mjs",
+    "shots": "node scripts/shots.mjs",
+    "probe": "node scripts/probe.mjs",
+    "verify": "npm run check && npm run shots && npm run probe",
+    "live": "node scripts/live.mjs",
+    "peek": "node scripts/peek.mjs",
+    "film": "node scripts/film.mjs",
+    "feel": "node scripts/feel.mjs",
+    "og": "node scripts/make-og.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "move": "node scripts/move.mjs"
   },
   "devDependencies": {
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
-    "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.15",
-    "typescript": "^5.6.3",
-    "vite": "^5.4.11"
+    "@fontsource-variable/archivo": "5.3.0",
+    "@fontsource-variable/public-sans": "5.3.0",
+    "@fontsource/b612-mono": "5.3.0",
+    "axe-core": "4.14.1",
+    "playwright-core": "1.65.1"
   }
 }

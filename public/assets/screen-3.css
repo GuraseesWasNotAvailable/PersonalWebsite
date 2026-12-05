@@ -1,0 +1,819 @@
+/* Starchoke: one screen that holds still while the page scrolls on, then the contact section, the sky going on behind it.
+   Every size on the first screen is clamped against the height of the window as well as its width, so it fits
+   the window. If a reader's own settings make the words too big to fit, it grows. Nothing is ever cut off. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Doto";
+  src: url("../fonts/doto-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Doto";
+  src: url("../fonts/doto-latin-900-normal.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "B612 Mono";
+  src: url("../fonts/b612-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial");
+  size-adjust: 108%;
+  ascent-override: 87%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --ground: #121413;
+  --ink: #e9ebe7;
+  --ink-2: #c3c7c3;
+  --mute: #8d928e;
+  --line: rgba(233, 235, 231, 0.12);
+  --star: #ff8a1f;
+
+  --display: "Doto", ui-monospace, monospace;
+  --sans: "Archivo", "Archivo Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "B612 Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --pad: clamp(16px, 3.6vw, 56px);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-color: #3a3f3c var(--ground);
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: inherit;
+}
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 2px solid var(--star);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* frame: the first screen stays in place while the page scrolls through the step after it, two and a quarter screens: Earth
+   moves in over the first screen and the lines come out over the next, as the owner asked on 3 Dec 2026, and a page stopped
+   part way glides on. Then it scrolls away and the contact section comes up */
+.screen {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto; /* no top bar since 5 Dec 2026: the owner asked for the name to leave the top left */
+  gap: clamp(8px, 1.6vh, 16px);
+  padding: clamp(10px, 2.2vh, 22px) var(--pad);
+  overflow: hidden; /* the sphere may reach past the frame. The words never do */
+}
+.step {
+  height: 225vh;
+  height: 225svh;
+}
+/* the column lines stand still behind the whole page, so they run on unbroken into the contact section */
+.rules {
+  position: fixed;
+  inset: 0;
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+  background-size: calc((100% - 2 * var(--pad)) / 6) 100%;
+  background-position: var(--pad) 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 90%);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 90%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* main stage */
+.stage {
+  position: relative;
+  z-index: 2;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: clamp(12px, 3vw, 48px);
+}
+.copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(10px, 2.4vh, 26px);
+}
+h1 {
+  font-size: clamp(30px, min(5.6vw, 9vh), 132px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+  font-stretch: 88%;
+  text-wrap: balance;
+}
+.dotword {
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--star);
+}
+.lede {
+  max-width: 44ch;
+  font-size: clamp(14px, min(1.25vw, 2.2vh), 22px);
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 600;
+  font-size: clamp(14px, 1.7vh, 17px);
+  padding: clamp(10px, 1.5vh, 14px) 20px;
+  border-radius: 999px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.pill:hover {
+  background: var(--star);
+}
+.pill svg {
+  flex: none;
+}
+
+/* art: where Earth sits. The picture itself fills the screen behind the words, the sky running edge to edge */
+.art {
+  position: relative;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  grid-column: 2;
+  grid-row: 1;
+  pointer-events: none; /* only a place: the lines laid over it take their own presses */
+}
+/* each part keeps its own place in the grid, the headline and the lines in the same one, so Earth's box never moves */
+.copy,
+.about {
+  grid-column: 1;
+  grid-row: 1;
+}
+.dot-sphere {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+/* The sky goes on below the first screen, behind the contact section, as the owner asked on 4 Dec 2026: "continue everything
+   till the bottom so the contact thing also has the same background". The picture reaches a screen further down than its frame,
+   so the same sky comes up with the page, one view all the way to the end */
+@supports (overflow: clip) {
+  .track .screen {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+  .track .dot-sphere {
+    height: calc(100% + 100vh);
+    height: calc(100% + 100svh);
+  }
+}
+/* a mark the script keeps over Earth, for the checks to find it. It shows nothing and takes no press */
+.globe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* the few lines about the company, where the headline was */
+.about,
+.about-a,
+.about-b {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.8vh, 18px);
+}
+.about h2 {
+  font-size: clamp(24px, min(3.4vw, 5.4vh), 60px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  font-stretch: 88%;
+  text-wrap: balance;
+}
+.about p,
+.about li {
+  max-width: 44ch;
+  font-size: clamp(14px, min(1.2vw, 2.1vh), 20px);
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.about ol {
+  padding-left: 1.3em;
+}
+/* gurasees.com, 5 Dec 2026: the work the owner picked, one line each, with the name of each venture in the page's ink */
+.about ul {
+  margin: 0;
+  padding-left: 1.1em;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.6vh, 16px);
+}
+.about strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.about li a {
+  text-decoration-color: var(--star);
+  text-underline-offset: 0.2em;
+}
+.about li::marker {
+  color: var(--star);
+}
+.about .cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* The words follow the scroll, as the owner asked on 3 Dec 2026: "more I scroll the more the text comes out". The script
+   sets --a, the headline fading as the page leaves the top, and --b, the lines coming out from behind Earth, each from 0 to 1,
+   and adds .open while any of the lines are out. Nothing runs on a timer. Without the script the page stays as it loads */
+.copy {
+  opacity: calc(1 - var(--a, 0));
+}
+.about {
+  visibility: hidden;
+}
+.open .about {
+  visibility: visible;
+}
+.open .copy {
+  visibility: hidden;
+}
+/* on a narrow screen they come down from Earth above them */
+.about-a,
+.about-b {
+  opacity: calc(var(--b, 0) * 4);
+  transform: translateY(calc((1 - var(--b, 0)) * -2rem)) scale(calc(0.9 + 0.1 * var(--b, 0)));
+}
+
+/* a wide screen: Earth moves to the middle and the lines stand either side of it. The script sets --hole to Earth's room */
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
+  .about {
+    grid-area: auto; /* over the whole stage, not one cell of it */
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--hole, 46%) minmax(0, 1fr);
+    column-gap: clamp(12px, 3vw, 48px);
+    align-items: center;
+    pointer-events: none;
+    container-type: inline-size;
+    /* Earth's disk, in the middle, hides the lines while they are behind it */
+    mask-image: radial-gradient(circle calc(var(--hole, 0px) / 2.3) at 50% 50%, transparent 99%, #000 100%);
+  }
+  .about-a,
+  .about-b {
+    max-width: 30rem;
+    pointer-events: auto;
+  }
+  /* on the page's own edges, in line with the name and the footer */
+  .about-a {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .about-b {
+    grid-column: 3;
+    justify-self: end;
+  }
+  .about h2 {
+    font-size: clamp(20px, min(2.3vw, 4.6vh), 60px);
+  }
+  /* the lines wait behind Earth, in the middle, and come out to either side */
+  .about-a {
+    transform: translateX(calc((1 - var(--b, 0)) * (50cqw - 50%))) scale(calc(0.85 + 0.15 * var(--b, 0)));
+  }
+  .about-b {
+    transform: translateX(calc((1 - var(--b, 0)) * (50% - 50cqw))) scale(calc(0.85 + 0.15 * var(--b, 0)));
+  }
+}
+/* gurasees.com, 5 Dec 2026: a narrow screen keeps the lines under Earth in the headline's place, and that place is as tall as
+   the taller of the two. Five lines about the work run longer than starchoke.com's three, so here they sit closer, as one evenly
+   spaced list, and take no more height than those did: Earth keeps its size, and with it the size of every dot (the script sizes
+   a dot from Earth) */
+@media (max-width: 820px) {
+  .about,
+  .about ul {
+    gap: 4px;
+  }
+  .about li {
+    line-height: 1.4;
+  }
+}
+@media (max-height: 420px) {
+  .about,
+  .about-a,
+  .about-b {
+    gap: 6px;
+  }
+  .about ul {
+    gap: 3px;
+  }
+  .about h2 {
+    font-size: 20px;
+  }
+  .about p,
+  .about li {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+}
+
+
+/* the end of the page: how to reach Gurasees, asked for by the owner on 3 Dec 2026 */
+.contact {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(16px, 3.4vh, 36px);
+  padding: clamp(10px, 2.2vh, 22px) var(--pad);
+}
+.contact h2 {
+  position: relative;
+  font-size: clamp(30px, min(5.6vw, 9vh), 132px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+  font-stretch: 88%;
+}
+.contact .cta {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* footer line */
+.foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: clamp(11.5px, 1.3vh, 14px);
+  color: var(--mute);
+}
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  text-decoration: none;
+  color: var(--ink-2);
+}
+.foot a:hover {
+  color: var(--star);
+}
+
+/* narrow screens: the sphere sits above the words and takes the room they leave */
+@media (max-width: 820px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(160px, 1fr) auto;
+    align-items: end;
+    gap: clamp(10px, 2.4vh, 24px);
+    padding-bottom: clamp(10px, 2.4vh, 24px);
+  }
+  .art {
+    grid-column: 1;
+  }
+  .copy,
+  .about {
+    grid-row: 2;
+  }
+  .foot {
+    font-size: 10.5px;
+  }
+  .copy {
+    gap: clamp(8px, 1.8vh, 18px);
+  }
+  h1,
+  .contact h2 {
+    font-size: clamp(30px, min(10.5vw, 7.5vh), 64px);
+  }
+  .lede {
+    font-size: clamp(14px, 2vh, 16px);
+  }
+}
+/* a phone on its side: the sphere sits beside the words again */
+@media (min-width: 560px) and (max-width: 820px) and (max-height: 600px) {
+  .stage {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    padding-bottom: 0;
+  }
+  .art {
+    grid-column: 2;
+    min-height: 150px;
+  }
+  .copy,
+  .about {
+    grid-row: 1;
+  }
+}
+
+/* gurasees.com, 5 Dec 2026: the picture takes presses, as the owner asked. A spacecraft opens the game, the sun comes to the
+   middle and the headline fades while it is there */
+html.aim body {
+  cursor: pointer;
+}
+.sunny .copy {
+  visibility: hidden;
+}
+/* for the keyboard: a button over the sky that shows only while it has focus */
+.play {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: var(--ink);
+  color: var(--ground);
+  font: inherit;
+  font-weight: 600;
+  font-size: clamp(14px, 1.7vh, 17px);
+  padding: clamp(10px, 1.5vh, 14px) 20px;
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateY(-200%);
+}
+.play:focus {
+  transform: none;
+}
+.play:hover {
+  background: var(--star);
+}
+
+/* Asteroid Destroyer: a layer over the whole window, drawn by assets/game.js */
+.game {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--sans);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: contain;
+}
+.game:focus {
+  outline: none;
+}
+.game-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* The deep field's photo, which its dots sharpen into, and the photo's credit */
+.game-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.game-credit {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: rgba(18, 20, 19, 0.75);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-wrap: balance;
+  opacity: 0;
+  pointer-events: none;
+}
+.game-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 128px 0 20px;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.game-score {
+  margin-right: auto;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--star);
+}
+.game-shield {
+  width: 120px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(233, 235, 231, 0.14);
+  overflow: hidden;
+}
+.game-shield b {
+  display: block;
+  width: var(--s, 100%);
+  height: 100%;
+  background: #8cc4ff;
+}
+.game-shield.low b {
+  background: var(--star);
+}
+.game-lives {
+  display: flex;
+  gap: 6px;
+}
+.game-lives i {
+  width: 10px;
+  height: 14px;
+  background: var(--ink);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.game-banner {
+  position: absolute;
+  top: 30%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(30px, 6vw, 68px);
+  line-height: 1;
+  color: var(--ink);
+  /* a soft dark patch behind the words, so they read over the rocks and the deep field */
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.1em 0.3em;
+  border-radius: 999px;
+  background: rgba(18, 20, 19, 0.8);
+  box-shadow: 0 0 24px 16px rgba(18, 20, 19, 0.8);
+  opacity: 0;
+  pointer-events: none;
+}
+.game-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(440px, calc(100vw - 32px));
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 24px;
+  text-align: center;
+  background: rgba(18, 20, 19, 0.88);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.game-card h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(30px, 7vw, 50px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--star);
+}
+.game-card p {
+  max-width: 34ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.game-card .game-big {
+  font-family: var(--mono);
+  font-size: 22px;
+  color: var(--ink);
+}
+.game-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.game-btns .pill {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.game-btns .game-quiet {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(233, 235, 231, 0.35);
+}
+.game-btns .game-quiet:hover {
+  background: rgba(233, 235, 231, 0.1);
+}
+.game-sound,
+.game-shut {
+  position: absolute;
+  top: 10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(18, 20, 19, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(233, 235, 231, 0.22);
+  color: var(--ink);
+  cursor: pointer;
+}
+.game-shut {
+  right: 10px;
+}
+.game-sound {
+  right: 62px;
+}
+.game-sound:hover,
+.game-shut:hover {
+  background: rgba(52, 56, 54, 0.9);
+}
+/* the sound button is three bars, dim and struck through when off, and the other is a cross */
+.game-sound::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 15px;
+  width: 16px;
+  height: 14px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 4px 40% no-repeat, linear-gradient(currentColor, currentColor) 6px 100% / 4px 70% no-repeat, linear-gradient(currentColor, currentColor) 12px 100% / 4px 100% no-repeat;
+}
+.game-sound[aria-pressed="false"]::before {
+  opacity: 0.35;
+}
+.game-sound[aria-pressed="false"]::after,
+.game-shut::before,
+.game-shut::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 2px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.game-shut::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.game-sound[aria-pressed="false"]::after {
+  width: 24px;
+  background: var(--star);
+  transform: translate(-50%, -50%) rotate(-40deg);
+}
+.game-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .game-hud {
+    gap: 8px;
+    padding: 14px 116px 0 14px;
+    font-size: 12px;
+  }
+  .game-score {
+    font-size: 22px;
+  }
+  .game-shield {
+    width: 44px;
+  }
+  .game-lives {
+    gap: 4px;
+  }
+  .game-lives i {
+    width: 8px;
+    height: 12px;
+  }
+  .game-credit {
+    left: 12px;
+    bottom: 12px;
+    max-width: calc(100% - 24px);
+    font-size: 11px;
+  }
+}
+
+@media (forced-colors: active) {
+  .pill {
+    border: 1px solid ButtonText;
+  }
+  .rules {
+    display: none;
+  }
+}
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .screen {
+    position: static;
+    min-height: 0;
+    display: block;
+  }
+  .art,
+  .rules,
+  .dot-sphere,
+  .globe,
+  .step,
+  .play,
+  .game {
+    display: none;
+  }
+  .contact {
+    min-height: 0;
+    border: 0;
+  }
+  .dotword,
+  .lede,
+  .foot,
+  .foot a {
+    color: #000;
+  }
+  .pill {
+    background: none;
+    color: #000;
+    padding: 0;
+  }
+  .copy {
+    margin: 48px 0;
+  }
+}
