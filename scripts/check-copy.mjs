@@ -81,9 +81,9 @@ const NUMBERS = { 'index.html': ['2026', '5', '3', '2025', '10'], '404.html': ['
 // Where the owner is now, said on the first screen. npm run move sets it, with the page and the probe's words.
 const HERE = ['Bangalore', 'India'];
 // Only the names the pages use today. A new name fails the check until it is added here on purpose.
-// India is also where the rocket in the picture flies from. Asteroid Destroyer is the game in the picture, 5 Dec 2026.
+// India is also where the rocket in the picture flies from.
 const NAMES = new Set(['Gurasees', 'Singh', 'Dhanoa', 'I', 'Asia', 'IIT', 'Madras', 'Earth', 'Team', 'Abhyuday', 'IREC',
-  'Starchoke', 'Frobotix', 'Xenova', 'Dynamics', 'LinkedIn', 'GitHub', 'X', 'India', 'Asteroid', 'Destroyer', ...HERE.flatMap(n => [n, ...n.split(' ')])]);
+  'Starchoke', 'Frobotix', 'Xenova', 'Dynamics', 'LinkedIn', 'GitHub', 'X', 'India', ...HERE.flatMap(n => [n, ...n.split(' ')])]);
 const UNIT = /\d\s?(?:W|kW|MW|km|nm|µm|m²|kg)(?![\p{L}])|[%$]/u;
 const DASH = /[\u2012\u2013\u2014\u2015]/, DOTS = /\u2026|\.\.\./;
 
@@ -119,12 +119,10 @@ function check(file, items) {
 
 // ---------- Run ----------
 
-// aeroclub.html is an older page kept at its address as it was, outside this design, so no rule here reads it.
-const STANDALONE = ['aeroclub.html'];
 // The private list was written for starchoke.com, where the owner's other ventures were kept off the page. Here the owner
 // chose to name them, so an entry that is one of the names approved above is not private on this site.
 const OWN = new Set([...NAMES].map(n => n.toLowerCase()));
-const pages = files.filter(f => extname(f) === '.html' && !STANDALONE.includes(rel(f)));
+const pages = files.filter(f => extname(f) === '.html');
 let count = 0;
 for (const f of pages) { const items = read(readFileSync(f, 'utf8')); count += items.length; check(rel(f), items); }
 
@@ -152,7 +150,7 @@ if (existsSync(DENYLIST)) {
   const entries = readFileSync(DENYLIST, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   private_ = entries.length;
   const TEXT = ['.html', '.js', '.css', '.svg', '.webmanifest', '.txt', '.xml', ''];
-  const texts = files.filter(f => TEXT.includes(extname(f)) && !STANDALONE.includes(rel(f))).map(f => {
+  const texts = files.filter(f => TEXT.includes(extname(f))).map(f => {
     const raw = readFileSync(f, 'utf8'), isPage = extname(f) === '.html';
     return [rel(f), isPage ? read(raw).filter(i => i.where !== 'credit').map(i => i.text).join('\n') : raw, isPage];
   });

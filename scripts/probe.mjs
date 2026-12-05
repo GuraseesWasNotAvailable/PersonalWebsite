@@ -50,10 +50,9 @@ const WORDS = {
   // The end of the page: the two links starchoke.com had and GitHub, which the old gurasees.com had, each named for where it
   // leads ("in contact dont say my name just say what the links lead to", 5 Dec 2026)
   contact: ['Contact', 'X', 'LinkedIn', 'GitHub'],
-  // The game in the picture, 5 Dec 2026: the keyboard's way in, its name, its first card, the deep field's name and the
-  // first card on a touch screen
-  play: 'Play Asteroid Destroyer',
-  game: ['Asteroid Destroyer', ['Asteroids are falling on Earth. Shoot every one before it lands.', 'Arrow keys to fly, space to fire.'], 'Deep field',
+  // The game in the picture, 5 Dec 2026: its first card's heading, none since the owner made it an Easter egg with no name
+  // on 6 Dec 2026, its first card, the deep field's name and the first card on a touch screen
+  game: ['', ['Asteroids are falling on Earth. Shoot every one before it lands.', 'Arrow keys to fly, space to fire.'], 'Deep field',
     ['Asteroids are falling on Earth. Shoot every one before it lands.', 'Drag to fly. It fires by itself.']],
   // The deep field's photo credit, 5 Dec 2026: the owner chose NASA's copy of Webb's First Deep Field, with this line
   credit: 'Webb’s First Deep Field, image by NASA and STScI',
@@ -72,8 +71,7 @@ const SCENES = [['the picture', 3]];
 
 const walk = dir => readdirSync(dir).flatMap(n => { const p = join(dir, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = walk(PUBLIC).map(f => relative(PUBLIC, f).replace(/\\/g, '/'));
-const STANDALONE = ['aeroclub.html']; // an older page kept at its address, outside this design
-const pages = files.filter(f => extname(f) === '.html' && !STANDALONE.includes(f)).map(f => [f, readFileSync(join(PUBLIC, f), 'utf8')]);
+const pages = files.filter(f => extname(f) === '.html').map(f => [f, readFileSync(join(PUBLIC, f), 'utf8')]);
 const css = readFileSync(join(PUBLIC, 'assets/screen-3.css'), 'utf8');
 const js = readFileSync(join(PUBLIC, 'assets/sphere-3.js'), 'utf8'), gameJs = readFileSync(join(PUBLIC, 'assets/game.js'), 'utf8');
 // The view the sky is drawn for, read from the script: the bright stars are placed by the probe's own reckoning from it
@@ -85,6 +83,10 @@ say('every page loads that script from the site and no other, with no inline scr
   const tags = [...t.matchAll(/<script\b[^>]*>/gi)].map(m => m[0]).filter(s => !/application\/ld\+json/.test(s));
   return tags.length === 1 && /^<script src="\/?assets\/sphere-3\.js" defer>$/.test(tags[0]) && !/<(video|audio|iframe|object|embed)\b/i.test(t) && !/\son\w+\s*=/i.test(t);
 }));
+// The game is an Easter egg (the owner, 6 Dec 2026: "dont write the games name or even mention the game"), so no page says
+// there is one, in its words, its labels, its comments or what it tells link previews
+const tells = pages.map(([f, t]) => [f, t.match(/\b(games?|gaming|play(s|ing)?|asteroids?)\b/i)]).filter(([, m]) => m);
+say('no page names the game or says there is one', !tells.length, tells.map(([f, m]) => `${f} says "${m[0]}"`).join(', ') || 'none does');
 // the home page has a second Talk to me button among the lines shown once it is scrolled, and the three buttons of the contact
 // section, each with its arrow. Every drawing is an arrow in a button
 say('one canvas per page, and the only drawings beside it are the arrows in the buttons', pages.every(([, t]) => (t.match(/<canvas\b/gi) || []).length === 1 && (t.match(/<svg\b/gi) || []).length === (t.match(/class=\"pill[^\"]*\"[^>]*>[^<]*<svg\b/g) || []).length && (t.match(/<svg\b/gi) || []).length <= 5 && !/<img\b/i.test(t)));
@@ -182,7 +184,7 @@ try {
   await page.reload({ waitUntil: 'load' });
   // the controls on show: the lines about the company and their button stay hidden until the page is scrolled
   const controls = await page.evaluate(() => [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')].filter(e => e.checkVisibility({ visibilityProperty: true })).length);
-  const want = [WORDS.talk[0], WORDS.play, WORDS.foot[1], WORDS.contact[1], WORDS.contact[2], WORDS.contact[3]];
+  const want = [WORDS.talk[0], WORDS.foot[1], WORDS.contact[1], WORDS.contact[2], WORDS.contact[3]];
   const stops = [];
   for (let i = 0; i < want.length; i++) {
     await page.keyboard.press('Tab');
@@ -469,7 +471,7 @@ try {
 
   // ---------- The game in the picture ----------
   // Asked for on 5 Dec 2026: spacecraft drift across the sky, slow enough to press, and pressing one zooms into it and starts
-  // Asteroid Destroyer, five waves and then a win, with the choice to keep going. Pressing the sun brings it to the middle of
+  // the game, five waves and then a win, with the choice to keep going. Pressing the sun brings it to the middle of
   // the screen. The page is opened with a hook for checks, which the scripts add only when a page asks for it before they load.
   {
     const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
@@ -511,7 +513,7 @@ try {
     await p.mouse.click(h1[0], h1[1]);
     const opened = await until('ready');
     const ready = await card();
-    say('pressing a craft zooms into it and opens Asteroid Destroyer, ready to start', opened && ready.title === WORDS.game[0] && ready.lines.join(' | ') === WORDS.game[1].join(' | ') && ready.buttons.join(' | ') === 'Start | Back to the site' && ready.focus === 'Start',
+    say('pressing a craft zooms into it and opens the game, ready to start, with no heading and named by how to play', opened && ready.title === WORDS.game[0] && ready.label === WORDS.game[1][0] && ready.lines.join(' | ') === WORDS.game[1].join(' | ') && ready.buttons.join(' | ') === 'Start | Back to the site' && ready.focus === 'Start',
       `${ready.state}, ${ready.title}, ${ready.lines.join(' | ')}, ${ready.buttons.join(' | ')}, focus on ${ready.focus}`);
     const later = got.slice(asked).map(u => new URL(u, BASE).href);
     say('the game is loaded from the site, only once a craft is pressed', later.includes(`${BASE}/assets/game.js`) && later.every(u => u.startsWith(BASE + '/')), later.map(u => new URL(u).pathname).join(', '));
@@ -604,20 +606,6 @@ try {
     await p.waitForTimeout(1800);
     const home = await spots(), returned = await headline();
     say('Esc takes the sun back, and the headline returns', Math.abs(home.sun[0] - sunAt[0]) < 2 && home.pan === 0 && returned, `the sun's middle back at ${Math.round(home.sun[0])}, from ${Math.round(sunAt[0])}`);
-    // From the keyboard: a button, shown while it has focus, opens the game, and focus comes back to it after
-    await p.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
-    await p.waitForTimeout(500);
-    await p.keyboard.press('Tab');
-    await p.keyboard.press('Tab');
-    const btn = await p.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(); return { text: e.textContent, seen: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
-    await p.keyboard.press('Enter');
-    const keyed = await until('ready');
-    const kc = await card();
-    await p.keyboard.press('Escape');
-    await until('shut', 3000);
-    const refocus = await p.evaluate(() => document.activeElement.textContent);
-    say('the keyboard finds Play Asteroid Destroyer, which opens the game, and focus comes back to it after', btn.text === WORDS.play && btn.seen && keyed && kc.focus === 'Start' && refocus === WORDS.play,
-      `${btn.text} ${btn.seen ? 'on screen' : 'off screen'}, focus on ${kc.focus} in the game, then on ${refocus}`);
     // An old cheat code flies the roadster in
     await p.evaluate(() => document.activeElement.blur());
     for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) await p.keyboard.press(k);

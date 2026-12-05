@@ -1,15 +1,14 @@
-/* Asteroid Destroyer, the game in the picture. Pressing a spacecraft on the page loads this script: the view zooms into the
-   craft, which becomes the ship, with Earth's curve along the bottom to defend. Asteroids fall in waves, more and faster each
-   time, and big ones split when shot. Clearing the fifth wave wins, and the game can go on for a higher score. Drawn in the
-   page's own dot matrix. It stores nothing, so the best score lasts for the visit. Pressing the space observatory opens a
-   deep field instead, dots of Webb's First Deep Field that sharpen into the photo itself, the one file this script loads,
-   from this site. See README.md and docs/DECISIONS.md. */
+/* The game in the picture, an Easter egg, so it has no name and the page never mentions it. Pressing a spacecraft on the
+   page loads this script: the view zooms into the craft, which becomes the ship, with Earth's curve along the bottom to
+   defend. Asteroids fall in waves, more and faster each time, and big ones split when shot. Clearing the fifth wave wins,
+   and the game can go on for a higher score. Drawn in the page's own dot matrix. It stores nothing, so the best score lasts
+   for the visit. Pressing the space observatory opens a deep field instead, dots of Webb's First Deep Field that sharpen
+   into the photo itself, the one file this script loads, from this site. See README.md and docs/DECISIONS.md. */
 (() => {
   // Where this script came from, so the photos beside it are found from any page
   const SRC = (document.currentScript || {}).src;
   // Every word the game shows. npm run check holds them to the house style
   const SAY = {
-    title: 'Asteroid Destroyer',
     how: 'Asteroids are falling on Earth. Shoot every one before it lands.',
     keys: 'Arrow keys to fly, space to fire.',
     touch: 'Drag to fly. It fires by itself.',
@@ -146,10 +145,9 @@
 
   function show(title, lines = [], buttons = []) {
     card.replaceChildren();
-    card.hidden = !title;
-    if (!title) return;
-    const h = document.createElement('h2');
-    h.textContent = title; card.appendChild(h);
+    card.hidden = !title && !lines.length;
+    if (card.hidden) return;
+    if (title) { const h = document.createElement('h2'); h.textContent = title; card.appendChild(h); }
     for (const [text, big] of lines) { const p = document.createElement('p'); p.textContent = text; if (big) p.className = 'game-big'; card.appendChild(p); }
     const row = document.createElement('div');
     row.className = 'game-btns'; card.appendChild(row);
@@ -487,7 +485,8 @@
   }
   function ready() {
     set('ready');
-    show(SAY.title, [[SAY.how], [coarse.matches ? SAY.touch : SAY.keys]], [[SAY.start, begin], [SAY.leave, leave]]);
+    // No heading, since the game has no name: the card opens on how to play
+    show('', [[SAY.how], [coarse.matches ? SAY.touch : SAY.keys]], [[SAY.start, begin], [SAY.leave, leave]]);
   }
 
   const MOVE = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'n', s: 'n', S: 'n', ' ': 'f', Spacebar: 'f' };
@@ -650,7 +649,7 @@
     art = d.art; road = d.road;
     build();
     root.hidden = false; root.style.opacity = '1';
-    root.setAttribute('aria-label', mode === 'deep' ? SAY.deep : SAY.title);
+    root.setAttribute('aria-label', mode === 'deep' ? SAY.deep : SAY.how);
     cols = 0; ship = null; deep = null; pic = null; stage(mode === 'deep' ? 'wait' : '');
     img.style.opacity = credit.style.opacity = 0; credit.hidden = true;
     size(); reset(); hudKey = ''; show(null); banner.textContent = ''; say('');

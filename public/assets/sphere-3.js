@@ -1,6 +1,6 @@
-/* The script every page loads: Earth as a moving dot matrix, the real sky behind it, satellites to scale, a rocket from India
-   and spacecraft drifting by. Pressing a spacecraft loads assets/game.js, the game, and pressing the sun brings it to the
-   middle of the screen. See README.md. */
+/* The script every page loads: Earth as a moving dot matrix, the real sky behind it, satellites, the near ones to scale, a
+   rocket from India and spacecraft drifting by. Pressing a spacecraft loads assets/game.js, the game, and pressing the sun
+   brings it to the middle of the screen. See README.md. */
 (() => {
   const SRC = (document.currentScript || {}).src;
   const c = document.querySelector('canvas.dot-sphere'), art = document.querySelector('.art'), stage = document.querySelector('.stage');
@@ -79,11 +79,12 @@
     return spin(o, SPIN * BURN * (g - g * g / 2));
   };
 
-  // Further out, to scale. A navigation plane 20,180 km up, tilted 55 degrees, whose four satellites go round twice a day of
-  // the picture, as theirs go round twice a day. And the belt 35,786 km up over the equator, where a satellite goes round
-  // once a day and so hangs over its own longitude. Both reach past a laptop's first screen. The belt shows behind the
-  // contact section and on tall or very wide screens
-  const RM = 1 + 20180 / 6371, RG = 1 + 35786 / 6371;
+  // Further out, brought in. A navigation plane tilted 55 degrees, whose four satellites go round twice a day of the
+  // picture, as theirs go round twice a day. And the belt over the equator, where a satellite goes round once a day and so
+  // hangs over its own longitude. Not to scale: both sit at a quarter of their real heights, 20,180 and 35,786 km, which
+  // keeps their order and shows the belt on every first screen, where to scale it ran past a laptop's (the owner's pick,
+  // 6 Dec 2026)
+  const FAR = 0.25, RM = 1 + (FAR * 20180) / 6371, RG = 1 + (FAR * 35786) / 6371;
   const M0 = [Math.sin(rad(75)), 0, Math.cos(rad(75))], M1 = cross([-Math.sin(rad(55)) * M0[2], Math.cos(rad(55)), Math.sin(rad(55)) * M0[0]], M0);
   const G0 = [0, 0, 1], G1 = [1, 0, 0], SLOTS = [74, 83, 93.5, 55, 19.2, 0, -75, -137, 140.7, 110.5].map(rad);
 
@@ -258,13 +259,14 @@
       }
   };
   // The space observatory, drawn far out on the side away from the sun as a sign, not to scale: the first place on the list
-  // that is on the screen and clear of Earth, the sun, the words and the bright stars
+  // that is on the screen, well outside the belt's ring, as the real one is far beyond it, and clear of Earth, the sun, the
+  // words and the bright stars
   function perch(z, marks, sunX, sunR) {
     const s = SPR.webb, hw = s.w / 2 + 1, hh = s.h / 2 + 1, F = er * SKY;
     webbAt[z ? 1 : 0] = null;
     for (const [u, v] of SPOTS) {
       const x = ex + u * er, y = ey - v * er;
-      if (x - hw < 1 || y - hh < 1 || x + hw > cols - 1 || y + hh > vr - 1 || Math.hypot(u, v) * er < er * 1.12 + hw || Math.hypot(x - sunX, y - ey) < sunR * 1.3 + hw) continue;
+      if (x - hw < 1 || y - hh < 1 || x + hw > cols - 1 || y + hh > vr - 1 || Math.hypot(u, v) * er < er * 1.12 + hw || (u / RG) ** 2 + (v / RG / Math.sin(PITCH)) ** 2 < 1.3 || Math.hypot(x - sunX, y - ey) < sunR * 1.3 + hw) continue;
       if (marks.some(([a, b, c2, d]) => x + hw > a && x - hw < c2 + 1 && y + hh > b && y - hh < d + 1)) continue;
       let clear = 1;
       for (let i = 0; i < NS && clear; i++) if (sl[i] > 2 && Math.abs(ex + su[i] * F - x) < hw + 1 && Math.abs(ey - sv[i] * F - y) < hh + 1) clear = 0;
@@ -664,12 +666,6 @@
     code = (code + ({ ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', b: 'B', B: 'B', a: 'A', A: 'A' }[e.key] || '.')).slice(-10);
     if (code === 'UUDDLRLRBA') { code = ''; launch({ kind: 'road', s: SPR.road, x: cols / 2, y: vr / 2, a: 0 }); }
   });
-  // From the keyboard: a button that shows when it has focus, and starts the game from the craft in view
-  const play = document.querySelector('.play');
-  if (play) {
-    play.hidden = false;
-    play.addEventListener('click', () => launch(fleet.find((o) => o.on) || { kind: 'booster', s: SPR.booster, x: cols / 2, y: vr / 2, a: 0 }));
-  }
   // For the checks only: a page that set window.__test before loading can find what can be pressed
   if (window.__test) window.__test.launch = (kind) => launch({ kind, s: SPR[kind], x: cols / 2, y: vr / 2, a: 0 });
   if (window.__test) window.__test.sphere = () => {

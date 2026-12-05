@@ -478,34 +478,8 @@ html.aim body {
 .sunny .copy {
   visibility: hidden;
 }
-/* for the keyboard: a button over the sky that shows only while it has focus */
-.play {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  border: 0;
-  background: var(--ink);
-  color: var(--ground);
-  font: inherit;
-  font-weight: 600;
-  font-size: clamp(14px, 1.7vh, 17px);
-  padding: clamp(10px, 1.5vh, 14px) 20px;
-  border-radius: 999px;
-  white-space: nowrap;
-  cursor: pointer;
-  transform: translateY(-200%);
-}
-.play:focus {
-  transform: none;
-}
-.play:hover {
-  background: var(--star);
-}
 
-/* Asteroid Destroyer: a layer over the whole window, drawn by assets/game.js */
+/* The game, an Easter egg with no name: a layer over the whole window, drawn by assets/game.js */
 .game {
   position: fixed;
   inset: 0;
@@ -794,7 +768,6 @@ html.aim body {
   .dot-sphere,
   .globe,
   .step,
-  .play,
   .game {
     display: none;
   }
