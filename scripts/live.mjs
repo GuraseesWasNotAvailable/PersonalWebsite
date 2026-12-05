@@ -67,8 +67,9 @@ try {
     const opened = await page.evaluate(() => document.querySelector('.about-a').checkVisibility({ visibilityProperty: true }) && !document.getElementById('intro').checkVisibility({ visibilityProperty: true }));
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(400);
-    const end = await page.evaluate(() => { const r = document.getElementById('contact').getBoundingClientRect(); return { inView: r.top >= -1 && r.bottom <= innerHeight + 1, links: [...document.querySelectorAll('#contact a')].map(a => a.href) }; });
-    say(`${tag}: scrolling shows the lines about the company, and the page ends with the contact section`, opened && end.inView && end.links.length === 2, `${opened ? 'lines shown' : 'lines NOT shown'}, contact ${end.inView ? 'in view' : 'not in view'} with ${end.links.length} links`);
+    const end = await page.evaluate(() => { const r = document.getElementById('contact').getBoundingClientRect(); return { inView: r.top >= -1 && r.bottom <= innerHeight + 1, links: [...document.querySelectorAll('#contact a')].map(a => a.textContent.trim()) }; });
+    // Its links are named for where they lead, X, LinkedIn and GitHub, since decision 15 (5 Dec 2026). starchoke.com had two
+    say(`${tag}: scrolling shows the lines about the company, and the page ends with the contact section`, opened && end.inView && end.links.join() === 'X,LinkedIn,GitHub', `${opened ? 'lines shown' : 'lines NOT shown'}, contact ${end.inView ? 'in view' : 'not in view'} with ${end.links.join(', ') || 'no links'}`);
     await ctx.close();
   }
 
